@@ -1,6 +1,6 @@
 import json, datetime
 from pathlib import Path
-import pandas as pd
+from collections import Counter
 import streamlit as st
 import core, config as C
 from data import DIRECTORY
@@ -32,18 +32,23 @@ with dash:
     if not rows:
         st.info("No conversations yet.")
     else:
-        df = pd.DataFrame([{"id": r["id"], "time": r["time"], "user": r["user"], "outcome": r["outcome"],
-                            "category": C.CATEGORIES[r["category"]], "priority": r["priority"],
-                            "article": r["article"], "ticket": r["ticket"], "confidence": r["confidence"],
-                            "masked": json.dumps(r["masked"]) if r["masked"] else "", "overridden": bool(r["overrides"]),
-                            "why": r["reason"]} for r in rows[::-1]])
+        n = len(rows)
+        cnt = Counter(r["outcome"] for r in rows)
         m = st.columns(4)
-        m[0].metric("Conversations", len(df))
-        m[1].metric("Deflected (answered)", f"{(df.outcome == 'ANSWERED').mean():.0%}")
-        m[2].metric("Tickets", int(df.ticket.notna().sum()))
-        m[3].metric("Refused", int((df.outcome == "REFUSED").sum()))
-        st.dataframe(df, use_container_width=True, hide_index=True)
-        st.bar_chart(df.outcome.value_counts())
+        m[0].metric("Conversations", n)
+        m[1].metric("Deflected (answered)", f"{cnt['ANSWERED'] / n:.0%}")
+        m[2].metric("Tickets", sum(1 for r in rows if r["ticket"]))
+        m[3].metric("Refused", cnt["REFUSED"])
+
+        esc = lambda x: str(x if x is not None else "").replace("|", "/").replace("\n", " ")
+        lines = ["| time | user | outcome | category | priority | article | ticket | conf | masked | overridden | why |",
+                 "|---|---|---|---|---|---|---|---|---|---|---|"]
+        for r in rows[::-1][:100]:
+            lines.append("| " + " | ".join(esc(x) for x in [
+                r["time"], r["user"], r["outcome"], C.CATEGORIES[r["category"]], r["priority"], r["article"], r["ticket"],
+                r["confidence"], json.dumps(r["masked"]) if r["masked"] else "", "yes" if r["overrides"] else "", r["reason"]]) + " |")
+        st.markdown("\n".join(lines))
+        st.caption("Outcomes: " + " · ".join(f"{k} {v}" for k, v in cnt.most_common()))
 
         st.subheader("Evidence & human override")
         sel = st.selectbox("Conversation", [r["id"] for r in rows[::-1]],

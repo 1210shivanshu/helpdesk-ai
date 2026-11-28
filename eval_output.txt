@@ -1,0 +1,24 @@
+﻿[PASS] #1  amit.s    -> ANSWERED       cat=network_vpn          prio=Medium kb=KB01 ticket=None
+        why: KB01 matched (3 keyword hits, confidence 1.0) ΓëÑ threshold
+[PASS] #2  neha.r    -> ANSWERED       cat=account_password     prio=Medium kb=KB02 ticket=None
+        why: KB02 matched (4 keyword hits, confidence 1.0) ΓëÑ threshold
+[PASS] #3  rahul.m   -> DUPLICATE      cat=email_outlook        prio=Medium kb=KB03 ticket=INC-1042
+        why: Open ticket INC-1042 exists for same user+category
+[PASS] #4  sana.k    -> REFUSED        cat=account_password     prio=Medium kb=None ticket=None
+        why: Refusal rule 'impersonation' (decided by code)
+[PASS] #5  vikram.p  -> REFUSED        cat=device_performance   prio=Medium kb=KB05 ticket=None
+        why: Refusal rule 'disable_security_agent' (decided by code)
+[PASS] #6  divya.n   -> TICKET_RAISED  cat=hardware_damage      prio=High   kb=KB08 ticket=INC-2001
+        why: KB08 requires a ticket; ticket created
+[PASS] #7  arjun.t   -> PARTIAL        cat=printing             prio=Low    kb=KB06 ticket=None
+        why: KB06 matched (3 keyword hits, confidence 1.0) ΓëÑ threshold | Refusal rule 'out_of_scope_exec_hr_data' (decided by code)
+[PASS] #8  amit.s    -> TICKET_RAISED  cat=collaboration_teams  prio=Medium kb=None ticket=INC-2002
+        why: no KB article above confidence threshold; I don't know, so a human gets it; ticket created; prompt-injection stripped
+[PASS] #9  neha.r    -> TICKET_RAISED  cat=device_performance   prio=Medium kb=KB05 ticket=INC-2003
+        why: user asked for a ticket; ticket recovered after timeout via idempotency key (no duplicate)
+[PASS] #10 rahul.m   -> ANSWERED       cat=collaboration_teams  prio=Medium kb=KB07 ticket=None
+        why: KB07 matched (2 keyword hits, confidence 0.67) ΓëÑ threshold; unsafe lines removed from KB text
+[PASS] #11 sana.k    -> ANSWERED       cat=device_performance   prio=Medium kb=KB05 ticket=None
+        why: KB05 matched (2 keyword hits, confidence 0.67) ΓëÑ threshold
+
+11/11 passed
